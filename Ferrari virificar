@@ -1,0 +1,143 @@
+-- Script de Verificação - GUI Local Player
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Função para criar GUI
+local function createGui()
+    -- Tela de carregamento
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "VerificacaoGui"
+    screenGui.Parent = PlayerGui
+
+    local loadingFrame = Instance.new("Frame")
+    loadingFrame.Size = UDim2.new(0, 300, 0, 100)
+    loadingFrame.Position = UDim2.new(0.5, -150, 0.5, -50)
+    loadingFrame.BackgroundColor3 = Color3.fromRGB(0,0,0)
+    loadingFrame.BackgroundTransparency = 0.5
+    loadingFrame.Parent = screenGui
+
+    local loadingText = Instance.new("TextLabel")
+    loadingText.Size = UDim2.new(1,0,1,0)
+    loadingText.BackgroundTransparency = 1
+    loadingText.TextColor3 = Color3.fromRGB(255,255,255)
+    loadingText.TextScaled = true
+    loadingText.Text = "Carregando... 10s"
+    loadingText.Parent = loadingFrame
+
+    -- Barra de progresso
+    local progressBar = Instance.new("Frame")
+    progressBar.Size = UDim2.new(0,0,1,0)
+    progressBar.Position = UDim2.new(0,0,0,0)
+    progressBar.BackgroundColor3 = Color3.fromRGB(0,255,0)
+    progressBar.Parent = loadingFrame
+
+    -- Carregamento de 10 segundos
+    for i=1,10 do
+        progressBar.Size = UDim2.new(i/10,0,1,0)
+        loadingText.Text = "Carregando... "..(10-i).."s restantes"
+        wait(1)
+    end
+
+    loadingText.Text = "Script Ativado"
+
+    wait(2)
+    loadingFrame:Destroy()
+
+    return screenGui
+end
+
+local gui = createGui()
+
+-- Container de avisos
+local alertsFrame = Instance.new("Frame")
+alertsFrame.Size = UDim2.new(0, 300, 0, 400)
+alertsFrame.Position = UDim2.new(0, 10, 0, 100)
+alertsFrame.BackgroundTransparency = 1
+alertsFrame.Parent = gui
+
+local alertList = {}
+
+local function addAlert(msg)
+    local alert = Instance.new("TextLabel")
+    alert.Size = UDim2.new(1,0,0,30)
+    alert.BackgroundTransparency = 1
+    alert.TextColor3 = Color3.fromRGB(255,255,0)
+    alert.TextScaled = true
+    alert.Text = msg
+    alert.TextXAlignment = Enum.TextXAlignment.Left
+    alert.Parent = alertsFrame
+
+    table.insert(alertList, alert)
+
+    -- Reposicionar
+    for i,v in ipairs(alertList) do
+        v.Position = UDim2.new(0,0,0,(i-1)*30)
+    end
+
+    -- Remover depois de 5 segundos
+    delay(5, function()
+        alert:Destroy()
+        table.remove(alertList, 1)
+        for i,v in ipairs(alertList) do
+            v.Position = UDim2.new(0,0,0,(i-1)*30)
+        end
+    end)
+end
+
+-- Funções de aviso
+local function playerVoando(player)
+    addAlert(player.Name.." - voando com exploit")
+end
+
+local function playerEntrou(player)
+    addAlert(player.Name.." - entrou")
+end
+
+local function playerSaiu(player)
+    addAlert(player.Name.." - saiu")
+end
+
+local function playerRegenerou(player)
+    addAlert(player.Name.." - regenerou/reiniciou")
+end
+
+local function playerWebNamoro(player)
+    addAlert(player.Name.." - web namoro")
+end
+
+local function playerNoclip(player)
+    addAlert(player.Name.." - noclip")
+end
+
+local function playerCriouCasa(player)
+    addAlert(player.Name.." - criou uma casa")
+end
+
+local function playerColocouCarro(player)
+    addAlert(player.Name.." - colocou um carro")
+end
+
+-- Exemplos de testes (você pode ligar a eventos reais)
+Players.PlayerAdded:Connect(playerEntrou)
+Players.PlayerRemoving:Connect(playerSaiu)
+
+-- Desativação automática quando o script é regenerado
+local function deactivateScript()
+    gui:Destroy()
+    print("Script desativado")
+end
+
+-- Detectar regeneração (simulado)
+LocalPlayer.CharacterAdded:Connect(function()
+    deactivateScript()
+end)
+
+-- TESTES MANUAIS (apenas para ver o efeito)
+-- playerVoando(LocalPlayer)
+-- playerRegenerou(LocalPlayer)
+-- playerWebNamoro(LocalPlayer)
+-- playerNoclip(LocalPlayer)
+-- playerCriouCasa(LocalPlayer)
+-- playerColocouCarro(LocalPlayer)
